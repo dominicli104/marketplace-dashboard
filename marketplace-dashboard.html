@@ -44,14 +44,30 @@
   label { display: grid; gap: 2px; font-size: 11px; color: var(--sub); }
   select { background: var(--white); border: 1px solid var(--edge); border-radius: 6px; padding: 4px 7px; font-size: 12px; color: var(--ink); }
   svg.chart { display: block; width: 100%; height: auto; }
-  .rankings { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 12px; }
+  .charts { display: grid; gap: 12px; grid-template-columns: minmax(0, 2fr) minmax(275px, 1fr); }
+  .rankings { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 12px; }
+  .bars { display: grid; gap: 5px; margin: 10px 0 0; padding: 0; list-style: none; }
+  .bar { width: 100%; display: grid; grid-template-columns: minmax(105px, 1fr) minmax(48px, 1.6fr) auto; gap: 8px; align-items: center; padding: 4px; background: transparent; border: 0; border-radius: 5px; text-align: left; font-size: 11px; cursor: pointer; }
+  .bar:hover, .bar[aria-pressed="true"] { background: var(--mint); }
+  .bar-track { display: block; height: 15px; background: #f0f3f1; }
+  .bar-fill { display: block; height: 100%; border-radius: 0 4px 4px 0; background: #79eaa0; }
+  .bar[aria-pressed="true"] .bar-fill { background: #268057; }
+  .details { margin-top: 12px; }
+  .details .apply:disabled { background: #f0f3f1; color: var(--sub); cursor: not-allowed; }
+  .table-scroll { overflow-x: auto; }
+  .details table { min-width: 550px; }
+  .details th, .details td { padding: 7px 8px; }
+  .details th:not(:first-child), .details td:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+  .details td[colspan] { padding: 20px 8px; text-align: center; }
+  .details footer { border-top: 1px solid var(--edge); padding-top: 7px; }
   table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 12px; }
   th, td { padding: 4px 0; border-bottom: 1px solid #edf0ed; text-align: left; }
   th { color: var(--sub); font-weight: 500; }
   tr:last-child td { border-bottom: 0; }
   th:last-child, td:last-child { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
   @media (max-width: 900px) { body { grid-template-columns: minmax(0, 1fr); } aside { display: none; } }
-  @media (max-width: 560px) { .rankings { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) { .charts { grid-template-columns: 1fr; } }
+  @media (max-width: 620px) { .rankings { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -65,18 +81,18 @@
     <p class="nav-group">Workspace</p>
     <span>Marketplace</span><span class="current" aria-current="page">Dashboard</span>
     <p class="nav-group">System</p>
-    <span>Credit management</span><span>Usage &amp; metering</span><span>Members</span><span>Roles &amp; permissions</span><span>Log</span><span>Request traces</span>
+    <span>Credit Management</span><span>Usage &amp; Metering</span><span>Members</span><span>Roles &amp; Permissions</span><span>Log</span><span>Request Traces</span>
   </nav>
 </aside>
 <main>
-  <header><span>CIC AI Marketplace &rsaquo; Dashboard</span><span class="preview">Prototype &middot; Sample data</span></header>
+  <header><span>CIC AI Marketplace &rsaquo; Dashboard</span><span class="preview">Prototype &middot; Sample Data</span></header>
   <div class="content">
     <div class="intro">
       <div><h1>Dashboard</h1><p class="muted" id="description"></p></div>
       <form class="date-filter" id="date-filter" aria-label="Dashboard date range">
         <div class="date-controls">
-          <label>Start date<input type="date" id="start-date" aria-describedby="range-error" required></label>
-          <label>End date<input type="date" id="end-date" aria-describedby="range-error" required></label>
+          <label>Start Date<input type="date" id="start-date" aria-describedby="range-error" required></label>
+          <label>End Date<input type="date" id="end-date" aria-describedby="range-error" required></label>
           <button type="submit" class="apply">Apply</button>
         </div>
         <p id="range-error" class="muted" role="alert" hidden></p>
@@ -88,19 +104,39 @@
     </div>
     <section id="usage" role="tabpanel" aria-labelledby="individual" tabindex="0">
       <div id="cards" class="cards" aria-label="Usage statistics"></div>
+      <div class="charts">
       <section class="panel" aria-labelledby="trend-title">
         <div class="section-head">
-          <div><h2 id="trend-title">Credit usage over time</h2><p id="trend-granularity" class="muted"></p></div>
+          <div><h2 id="trend-title">Credit Usage Over Time</h2><p id="trend-granularity" class="muted"></p></div>
           <div class="filters">
-            <label id="agent-filter">By agent<select id="agent"></select></label>
-            <label id="project-filter">By project<select id="project"></select></label>
-            <label id="user-filter">By user<select id="user"></select></label>
+            <label id="agent-filter">By Agent<select id="agent"></select></label>
+            <label id="project-filter">By Project<select id="project"></select></label>
+            <label id="user-filter">By User<select id="user"></select></label>
           </div>
         </div>
         <div id="trend"></div>
         <p id="trend-summary" class="muted" aria-live="polite"></p>
       </section>
-      <div id="rankings" class="rankings" aria-label="Month-to-date rankings"></div>
+      <section id="agent-chart" class="panel" aria-labelledby="agent-chart-title">
+        <h2 id="agent-chart-title">Top 5 Agents by Credit Usage</h2>
+        <p class="muted">Selected Date Range &middot; Select a Bar to Filter the Trend</p>
+        <div id="agent-bars"></div>
+      </section>
+      </div>
+      <div id="rankings" class="rankings" aria-label="Selected date range rankings"></div>
+      <section id="agent-details" class="panel details" aria-labelledby="agent-details-title">
+        <div class="section-head">
+          <h2 id="agent-details-title">Agent Usage Details</h2>
+          <button type="button" class="apply" id="export-csv" disabled>Export CSV</button>
+        </div>
+        <div class="table-scroll" role="region" aria-label="Scrollable agent usage details" tabindex="0">
+          <table aria-label="Agent Usage Details">
+            <thead><tr><th scope="col">Agent</th><th scope="col">Credit Usage</th><th scope="col">Requests</th><th scope="col">Success Rate</th><th scope="col">Avg. Duration</th><th scope="col">Charges</th></tr></thead>
+            <tbody id="agent-detail-rows"></tbody>
+          </table>
+        </div>
+        <footer id="agent-detail-total" class="muted"></footer>
+      </section>
     </section>
   </div>
 </main>
@@ -124,18 +160,24 @@
         const a = (day * 3 + r * 2 + i) % agents.length;
         rows.push({ date: today - (180 - day) * dayMs, user, agent: agents[a], category: categories[a],
           project: projects[(day + r * 3 + i) % projects.length],
-          credits: 2 + (day * 7 + r * 3 + i * 2) % 18 });
+          credits: 2 + (day * 7 + r * 3 + i * 2) % 18,
+          succeeded: (day + r * 5 + i) % 11 !== 0,
+          durationMs: 2000 + (day * 317 + r * 919 + i * 127) % 16000 });
       }
     });
   }
   const tabs = [...document.querySelectorAll('[role="tab"]')];
   const el = (id) => document.getElementById(id);
   const format = (n) => n.toLocaleString('en-GB');
+  const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+  const percent = new Intl.NumberFormat('en-GB', { style: 'percent', maximumFractionDigits: 1 });
+  const sampleCreditPriceUsd = 0.05;
   const sum = (items) => items.reduce((total, row) => total + row.credits, 0);
   const unique = (items, key) => [...new Set(items.map((row) => row[key]))];
   const saved = { individual: {}, organisation: {} };
   let scope = 'individual';
   let visibleRows = [];
+  let agentDetails = [];
 
   function drawTrend() {
     const keys = scope === 'organisation' ? ['agent', 'project', 'user'] : ['agent', 'project'];
@@ -169,13 +211,44 @@
       ${totals.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="2.5" fill="#268057"><title>${bucketLabel(i)}: ${format(v)} credits</title></circle>`).join('')}
     </svg>`;
     el('trend-summary').textContent = filtered.length ? `${format(sum(filtered))} credits for the selected chart filters` : 'No credit usage matches the selected chart filters.';
+    for (const bar of el('agent-bars').querySelectorAll('button')) {
+      bar.setAttribute('aria-pressed', String(bar.dataset.agent === saved[scope].agent));
+    }
+  }
+
+  function rankedGroups(key, value) {
+    return unique(visibleRows, key).map((name) => {
+      const items = visibleRows.filter((row) => row[key] === name);
+      return { name, items, total: value(items) };
+    }).sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
+  }
+
+  function renderAgentUsage() {
+    const groups = rankedGroups('agent', sum);
+    const max = groups[0]?.total || 1;
+    el('agent-bars').innerHTML = groups.length ? `<ol class="bars">${groups.slice(0, 5).map(({ name, total }) =>
+      `<li><button type="button" class="bar" data-agent="${name}" aria-pressed="${name === saved[scope].agent}" aria-label="${name}: ${format(total)} credits. Filter trend by this agent.">
+        <span>${name}</span><span class="bar-track" aria-hidden="true"><span class="bar-fill" style="width:${total / max * 100}%"></span></span><strong>${format(total)}</strong>
+      </button></li>`).join('')}</ol>` : '<p class="muted">No Activity in This Date Range.</p>';
+    agentDetails = groups.map(({ name, items, total }) => ({
+      name, credits: total, requests: items.length,
+      successRate: items.filter((row) => row.succeeded).length / items.length,
+      seconds: items.reduce((duration, row) => duration + row.durationMs, 0) / items.length / 1000,
+      charges: total * sampleCreditPriceUsd
+    }));
+    el('agent-detail-rows').innerHTML = agentDetails.length
+      ? agentDetails.map(({ name, credits, requests, successRate, seconds, charges }) =>
+        `<tr><th scope="row">${name}</th><td>${format(credits)}</td><td>${format(requests)}</td>
+          <td>${percent.format(successRate)}</td><td>${seconds.toFixed(1)} s</td><td>${currency.format(charges)}</td></tr>`).join('')
+      : '<tr><td colspan="6" class="muted">No Matching Records</td></tr>';
+    el('agent-detail-total').textContent = `Total ${format(agentDetails.length)} ${agentDetails.length === 1 ? 'Record' : 'Records'}`;
+    el('export-csv').disabled = agentDetails.length === 0;
   }
 
   function ranking(title, key, label, unit, value, note = '') {
-    const entries = unique(visibleRows, key).map((name) => [name, value(visibleRows.filter((row) => row[key] === name))])
-      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 5);
+    const entries = rankedGroups(key, value).slice(0, 5).map(({ name, total }) => [name, total]);
     const body = entries.map(([name, v]) => `<tr><td>${name}</td><td>${format(v)}</td></tr>`).join('');
-    return `<section class="panel"><h2>${title}</h2><p class="muted">${note || 'Selected date range'}</p>${body ?
+    return `<section class="panel"><h2>${title}</h2><p class="muted">${note || 'Selected Date Range'}</p>${body ?
       `<table aria-label="${title}"><thead><tr><th scope="col">${label}</th><th scope="col">${unit}</th></tr></thead><tbody>${body}</tbody></table>` :
       '<p class="muted">No activity in this date range.</p>'}</section>`;
   }
@@ -192,27 +265,51 @@
     el('usage').setAttribute('aria-labelledby', scope);
     el('description').textContent = org ? 'Monitor agent activity and credit usage across your organisation.' : 'Monitor your own agent activity and credit usage.';
     const cards = [
-      ...(org ? [['Active users', unique(visibleRows, 'user').length, 'Members who made a request']] : []),
-      ['Credit usage', sum(visibleRows), 'Credits consumed in the selected range'],
-      ['Agent requests', visibleRows.length, 'Requests submitted in the selected range'],
-      ['Agents used', unique(visibleRows, 'agent').length, 'Distinct agents used in the selected range']
+      ...(org ? [['Active Users', unique(visibleRows, 'user').length, 'Members who made a request']] : []),
+      ['Credit Usage', sum(visibleRows), 'Credits consumed in the selected range'],
+      ['Agent Requests', visibleRows.length, 'Requests submitted in the selected range'],
+      ['Agents Used', unique(visibleRows, 'agent').length, 'Distinct agents used in the selected range']
     ];
     el('cards').innerHTML = cards.map(([label, value, detail]) => `<article class="card"><h2>${label}</h2><strong class="kpi-value">${format(value)}</strong><p class="muted">${detail}</p></article>`).join('');
-    for (const [key, placeholder] of [['agent', 'All agents'], ['project', 'All projects'], ['user', 'All users']]) {
+    for (const [key, placeholder] of [['agent', 'All Agents'], ['project', 'All Projects'], ['user', 'All Users']]) {
       const select = el(key);
       el(`${key}-filter`).style.display = key === 'user' && !org ? 'none' : '';
       select.replaceChildren(new Option(placeholder, ''), ...unique(scopeRows, key).sort().map((name) => new Option(name, name)));
       select.value = saved[scope][key] || '';
     }
+    renderAgentUsage();
     drawTrend();
     el('rankings').innerHTML =
-      ranking('Top 5 agents by credit usage', 'agent', 'Agent', 'Credits', sum) +
       (org
-        ? ranking('Top 5 users by credit usage', 'user', 'User', 'Credits', sum)
-        : ranking('Top 5 most-requested agents', 'agent', 'Agent', 'Requests', (items) => items.length, 'Selected date range · Your requests only')) +
-      ranking('Top 5 projects by credit usage', 'project', 'Project', 'Credits', sum) +
-      ranking('Top 5 agent categories', 'category', 'Category', 'Agents used', (items) => unique(items, 'agent').length, 'Selected date range · Ranked by distinct agents used');
+        ? ranking('Top 5 Users by Credit Usage', 'user', 'User', 'Credits', sum)
+        : ranking('Top 5 Most-Requested Agents', 'agent', 'Agent', 'Requests', (items) => items.length, 'Selected Date Range · Your Requests Only')) +
+      ranking('Top 5 Projects by Credit Usage', 'project', 'Project', 'Credits', sum) +
+      ranking('Top 5 Agent Categories', 'category', 'Category', 'Agents Used', (items) => unique(items, 'agent').length, 'Selected Date Range · Ranked by Distinct Agents Used');
   }
+
+  el('agent-bars').addEventListener('click', (event) => {
+    const bar = event.target.closest('button[data-agent]');
+    if (!bar) return;
+    const select = el('agent');
+    select.value = select.value === bar.dataset.agent ? '' : bar.dataset.agent;
+    select.dispatchEvent(new Event('change'));
+  });
+
+  el('export-csv').addEventListener('click', () => {
+    if (!agentDetails.length) return;
+    const records = [
+      ['Agent', 'Credit Usage', 'Requests', 'Success Rate', 'Avg. Duration (Seconds)', 'Charges (USD)'],
+      ...agentDetails.map(({ name, credits, requests, successRate, seconds, charges }) =>
+        [name, credits, requests, percent.format(successRate), seconds.toFixed(1), charges.toFixed(2)])
+    ];
+    const csv = records.map((record) => record.map((value) => `"${String(value).replaceAll('"', '""')}"`).join(',')).join('\r\n');
+    const url = URL.createObjectURL(new Blob(['\uFEFF', csv, '\r\n'], { type: 'text/csv;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${scope}-agent-usage-${dateValue(start)}-to-${dateValue(end)}.csv`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
 
   for (const key of ['agent', 'project', 'user']) {
     el(key).addEventListener('change', (event) => {
