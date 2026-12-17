@@ -207,7 +207,9 @@
     drawTrend();
     el('rankings').innerHTML =
       ranking('Top 5 agents by credit usage', 'agent', 'Agent', 'Credits', sum) +
-      ranking('Top 5 users by credit usage', 'user', 'User', 'Credits', sum, org ? '' : 'Selected date range · Your activity only') +
+      (org
+        ? ranking('Top 5 users by credit usage', 'user', 'User', 'Credits', sum)
+        : ranking('Top 5 most-requested agents', 'agent', 'Agent', 'Requests', (items) => items.length, 'Selected date range · Your requests only')) +
       ranking('Top 5 projects by credit usage', 'project', 'Project', 'Credits', sum) +
       ranking('Top 5 agent categories', 'category', 'Category', 'Agents used', (items) => unique(items, 'agent').length, 'Selected date range · Ranked by distinct agents used');
   }
