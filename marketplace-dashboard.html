@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CIC AI Marketplace | Dashboard</title>
+<style>
+  * { box-sizing: border-box; }
+  :root { color-scheme: light; --ink: #17211d; --sub: #53615a; --edge: #e1e7e3; --green: #176345; --mint: #e1f5e9; --white: #fff; }
+  body { margin: 0; color: var(--ink); background: #fafbfa; font: 14px/1.45 system-ui, sans-serif; display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 100vh; }
+  aside { padding: 22px 14px; border-right: 1px solid var(--edge); background: #f6f8f6; }
+  .brand { display: flex; align-items: center; gap: 8px; padding: 1px 3px 20px; white-space: nowrap; }
+  .brand span { color: var(--sub); font-size: 13px; }
+  .workspace { border: 1px solid var(--edge); border-radius: 9px; background: var(--white); padding: 9px 12px; }
+  .workspace small { display: block; color: var(--sub); }
+  .nav-group { margin: 22px 0 0; font-size: 11px; font-weight: 650; color: var(--sub); letter-spacing: .06em; text-transform: uppercase; padding: 0 10px 5px; }
+  nav span { display: block; padding: 7px 10px; border-radius: 7px; }
+  nav .current { background: var(--mint); color: var(--green); font-weight: 650; }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 11px 24px; border-bottom: 1px solid var(--edge); background: var(--white); color: var(--sub); font-size: 12px; }
+  .preview { border: 1px solid var(--edge); border-radius: 20px; padding: 3px 9px; white-space: nowrap; }
+  .content { max-width: 1280px; margin: auto; padding: 24px clamp(16px, 3vw, 42px) 36px; }
+  .intro, .section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+  h1, h2, p { margin: 0; }
+  h1 { font-size: 25px; letter-spacing: -.025em; }
+  h2 { font-size: 14px; }
+  .muted { color: var(--sub); font-size: 12px; }
+  .tabs { display: flex; gap: 20px; border-bottom: 1px solid var(--edge); margin: 16px 0; }
+  button, select { font: inherit; color: inherit; }
+  .tab { cursor: pointer; border: 0; border-bottom: 2px solid transparent; background: transparent; padding: 8px 4px; color: var(--sub); }
+  .tab[aria-selected="true"] { border-color: var(--green); color: var(--green); font-weight: 650; }
+  :focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+  .cards, .rankings { display: grid; gap: 12px; }
+  .cards { grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); margin-bottom: 12px; }
+  .card, .panel { border: 1px solid var(--edge); border-radius: 11px; background: var(--white); }
+  .card, .panel { padding: 13px 15px; }
+  .date-filter { display: grid; gap: 4px; }
+  .date-filter p { color: #9c2b21; }
+  .date-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+  input[type="date"], .apply { border: 1px solid var(--edge); border-radius: 6px; padding: 5px 8px; background: var(--white); color: var(--ink); font: inherit; font-size: 12px; min-height: 31px; }
+  .apply { background: var(--mint); color: var(--green); font-weight: 650; cursor: pointer; }
+  .kpi-value { display: block; font-size: 28px; letter-spacing: -.03em; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .section-head { margin-bottom: 8px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+  label { display: grid; gap: 2px; font-size: 11px; color: var(--sub); }
+  select { background: var(--white); border: 1px solid var(--edge); border-radius: 6px; padding: 4px 7px; font-size: 12px; color: var(--ink); }
+  svg.chart { display: block; width: 100%; height: auto; }
+  .rankings { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 12px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 12px; }
+  th, td { padding: 4px 0; border-bottom: 1px solid #edf0ed; text-align: left; }
+  th { color: var(--sub); font-weight: 500; }
+  tr:last-child td { border-bottom: 0; }
+  th:last-child, td:last-child { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  @media (max-width: 900px) { body { grid-template-columns: minmax(0, 1fr); } aside { display: none; } }
+  @media (max-width: 560px) { .rankings { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand">
+    <svg width="25" height="28" viewBox="0 0 25 28" aria-hidden="true"><path fill="#79a827" d="M2 7l10-6v6L7 10v8l5-3v6L2 27z"/><path fill="#5b6560" d="m13 1 10 6v7l-5-3v4l5 3v5l-10 5-7-4 5-3 3 2 4-2-5-3z"/></svg>
+    <strong>CIC AI</strong><span>Marketplace</span>
+  </div>
+  <div class="workspace"><strong>Accentrix</strong><small>Enterprise Workspace</small></div>
+  <nav aria-label="Sidebar preview">
+    <p class="nav-group">Workspace</p>
+    <span>Marketplace</span><span class="current" aria-current="page">Dashboard</span>
+    <p class="nav-group">System</p>
+    <span>Credit management</span><span>Usage &amp; metering</span><span>Members</span><span>Roles &amp; permissions</span><span>Log</span><span>Request traces</span>
+  </nav>
+</aside>
+<main>
+  <header><span>CIC AI Marketplace &rsaquo; Dashboard</span><span class="preview">Prototype &middot; Sample data</span></header>
+  <div class="content">
+    <div class="intro">
+      <div><h1>Dashboard</h1><p class="muted" id="description"></p></div>
+      <form class="date-filter" id="date-filter" aria-label="Dashboard date range">
+        <div class="date-controls">
+          <label>Start date<input type="date" id="start-date" aria-describedby="range-error" required></label>
+          <label>End date<input type="date" id="end-date" aria-describedby="range-error" required></label>
+          <button type="submit" class="apply">Apply</button>
+        </div>
+        <p id="range-error" class="muted" role="alert" hidden></p>
+      </form>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Usage scope">
+      <button class="tab" id="individual" type="button" role="tab" aria-selected="true" aria-controls="usage">Individual</button>
+      <button class="tab" id="organisation" type="button" role="tab" aria-selected="false" aria-controls="usage" tabindex="-1">Organisation</button>
+    </div>
+    <section id="usage" role="tabpanel" aria-labelledby="individual" tabindex="0">
+      <div id="cards" class="cards" aria-label="Usage statistics"></div>
+      <section class="panel" aria-labelledby="trend-title">
+        <div class="section-head">
+          <div><h2 id="trend-title">Credit usage over time</h2><p id="trend-granularity" class="muted"></p></div>
+          <div class="filters">
+            <label id="agent-filter">By agent<select id="agent"></select></label>
+            <label id="project-filter">By project<select id="project"></select></label>
+            <label id="user-filter">By user<select id="user"></select></label>
+          </div>
+        </div>
+        <div id="trend"></div>
+        <p id="trend-summary" class="muted" aria-live="polite"></p>
+      </section>
+      <div id="rankings" class="rankings" aria-label="Month-to-date rankings"></div>
+    </section>
+  </div>
+</main>
+<script>
+  const agents = ['Research Assistant', 'Document Reviewer', 'Data Analyser', 'Meeting Summariser', 'Content Writer', 'Policy Finder', 'Support Assistant'];
+  const projects = ['Market Research', 'Client Onboarding', 'Reporting', 'Knowledge Base', 'Support Operations', 'Product Planning'];
+  const users = ['You', 'Alex Chen', 'Sam Patel', 'Morgan Lee', 'Jamie Tan', 'Taylor Ng'];
+  const categories = ['Research', 'Productivity', 'Analytics', 'Productivity', 'Writing', 'Research', 'Support'];
+  const dayMs = 86400000;
+  const now = new Date();
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const dateValue = (ms) => new Date(ms).toISOString().slice(0, 10);
+  const axisDate = new Intl.DateTimeFormat('en-GB', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  const fullDate = new Intl.DateTimeFormat('en-GB', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
+  let end = today;
+  let start = end - 29 * dayMs;
+  const rows = [];
+  for (let day = 1; day <= 180; day++) {
+    users.forEach((user, i) => {
+      for (let r = 0; r < (day * 3 + i * 7) % (i + 5); r++) {
+        const a = (day * 3 + r * 2 + i) % agents.length;
+        rows.push({ date: today - (180 - day) * dayMs, user, agent: agents[a], category: categories[a],
+          project: projects[(day + r * 3 + i) % projects.length],
+          credits: 2 + (day * 7 + r * 3 + i * 2) % 18 });
+      }
+    });
+  }
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  const el = (id) => document.getElementById(id);
+  const format = (n) => n.toLocaleString('en-GB');
+  const sum = (items) => items.reduce((total, row) => total + row.credits, 0);
+  const unique = (items, key) => [...new Set(items.map((row) => row[key]))];
+  const saved = { individual: {}, organisation: {} };
+  let scope = 'individual';
+  let visibleRows = [];
+
+  function drawTrend() {
+    const keys = scope === 'organisation' ? ['agent', 'project', 'user'] : ['agent', 'project'];
+    const filtered = visibleRows.filter((row) => keys.every((key) => !saved[scope][key] || row[key] === saved[scope][key]));
+    const duration = (end - start) / dayMs + 1;
+    const bucketSize = Math.ceil(duration / 60);
+    const totals = Array(Math.ceil(duration / bucketSize)).fill(0);
+    for (const row of filtered) totals[Math.floor((row.date - start) / (bucketSize * dayMs))] += row.credits;
+    const top = Math.max(4, Math.ceil(Math.max(...totals) / 4) * 4);
+    const last = totals.length - 1;
+    const x = (i) => last ? 46 + i * 656 / last : 374;
+    const y = (v) => 121 - v / top * 106;
+    const line = totals.map((v, i) => `${x(i)},${y(v)}`).join(' ');
+    const dateAt = (i) => start + i * bucketSize * dayMs;
+    const bucketLabel = (i) => {
+      const first = dateAt(i);
+      const last = Math.min(end, first + (bucketSize - 1) * dayMs);
+      return first === last ? fullDate.format(first) : fullDate.formatRange(first, last);
+    };
+    const grid = [0, 1, 2, 3, 4].map((i) => {
+      const value = top * i / 4;
+      return `<line x1="46" y1="${y(value)}" x2="702" y2="${y(value)}" stroke="#e9eeea"/><text x="39" y="${y(value) + 3}" text-anchor="end">${format(value)}</text>`;
+    }).join('');
+    const ticks = new Set([0, .25, .5, .75, 1].map((part) => Math.round(part * last)));
+    const dates = [...ticks].map((i) => `<text x="${x(i)}" y="141" text-anchor="middle">${axisDate.format(dateAt(i))}</text>`).join('');
+    el('trend-granularity').textContent = bucketSize === 1 ? 'Daily credits consumed' : `Credits consumed per ${bucketSize}-day interval`;
+    el('trend').innerHTML = `<svg class="chart" viewBox="0 0 730 151" role="img" aria-labelledby="chart-description" font-family="system-ui" font-size="9" fill="#53615a">
+      <title id="chart-description">Credit usage, ${start === end ? fullDate.format(start) : fullDate.formatRange(start, end)}.</title>
+      ${grid}${dates}${last ? `<polygon points="46,121 ${line} 702,121" fill="#e1f5e9"/>` : ''}
+      <polyline points="${line}" fill="none" stroke="#268057" stroke-width="2" stroke-linejoin="round"/>
+      ${totals.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="2.5" fill="#268057"><title>${bucketLabel(i)}: ${format(v)} credits</title></circle>`).join('')}
+    </svg>`;
+    el('trend-summary').textContent = filtered.length ? `${format(sum(filtered))} credits for the selected chart filters` : 'No credit usage matches the selected chart filters.';
+  }
+
+  function ranking(title, key, label, unit, value, note = '') {
+    const entries = unique(visibleRows, key).map((name) => [name, value(visibleRows.filter((row) => row[key] === name))])
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 5);
+    const body = entries.map(([name, v]) => `<tr><td>${name}</td><td>${format(v)}</td></tr>`).join('');
+    return `<section class="panel"><h2>${title}</h2><p class="muted">${note || 'Selected date range'}</p>${body ?
+      `<table aria-label="${title}"><thead><tr><th scope="col">${label}</th><th scope="col">${unit}</th></tr></thead><tbody>${body}</tbody></table>` :
+      '<p class="muted">No activity in this date range.</p>'}</section>`;
+  }
+
+  function render(next) {
+    scope = next;
+    const org = scope === 'organisation';
+    const scopeRows = org ? rows : rows.filter((row) => row.user === 'You');
+    visibleRows = scopeRows.filter((row) => row.date >= start && row.date <= end);
+    for (const tab of tabs) {
+      tab.setAttribute('aria-selected', String(tab.id === scope));
+      tab.tabIndex = tab.id === scope ? 0 : -1;
+    }
+    el('usage').setAttribute('aria-labelledby', scope);
+    el('description').textContent = org ? 'Monitor agent activity and credit usage across your organisation.' : 'Monitor your own agent activity and credit usage.';
+    const cards = [
+      ...(org ? [['Active users', unique(visibleRows, 'user').length, 'Members who made a request']] : []),
+      ['Credit usage', sum(visibleRows), 'Credits consumed in the selected range'],
+      ['Agent requests', visibleRows.length, 'Requests submitted in the selected range'],
+      ['Agents used', unique(visibleRows, 'agent').length, 'Distinct agents used in the selected range']
+    ];
+    el('cards').innerHTML = cards.map(([label, value, detail]) => `<article class="card"><h2>${label}</h2><strong class="kpi-value">${format(value)}</strong><p class="muted">${detail}</p></article>`).join('');
+    for (const [key, placeholder] of [['agent', 'All agents'], ['project', 'All projects'], ['user', 'All users']]) {
+      const select = el(key);
+      el(`${key}-filter`).style.display = key === 'user' && !org ? 'none' : '';
+      select.replaceChildren(new Option(placeholder, ''), ...unique(scopeRows, key).sort().map((name) => new Option(name, name)));
+      select.value = saved[scope][key] || '';
+    }
+    drawTrend();
+    el('rankings').innerHTML =
+      ranking('Top 5 agents by credit usage', 'agent', 'Agent', 'Credits', sum) +
+      ranking('Top 5 users by credit usage', 'user', 'User', 'Credits', sum, org ? '' : 'Selected date range · Your activity only') +
+      ranking('Top 5 projects by credit usage', 'project', 'Project', 'Credits', sum) +
+      ranking('Top 5 agent categories', 'category', 'Category', 'Agents used', (items) => unique(items, 'agent').length, 'Selected date range · Ranked by distinct agents used');
+  }
+
+  for (const key of ['agent', 'project', 'user']) {
+    el(key).addEventListener('change', (event) => {
+      saved[scope][key] = event.target.value;
+      drawTrend();
+    });
+  }
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => render(tab.id));
+    tab.addEventListener('keydown', (event) => {
+      const next = { ArrowLeft: 1 - index, ArrowRight: 1 - index, Home: 0, End: 1 }[event.key];
+      if (next === undefined) return;
+      event.preventDefault();
+      render(tabs[next].id);
+      tabs[next].focus();
+    });
+  });
+  const startInput = el('start-date');
+  const endInput = el('end-date');
+  for (const [input, value] of [[startInput, start], [endInput, end]]) {
+    input.value = dateValue(value);
+    input.max = dateValue(today);
+    input.addEventListener('input', () => {
+      el('range-error').hidden = true;
+      endInput.removeAttribute('aria-invalid');
+    });
+  }
+  el('date-filter').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const nextStart = startInput.valueAsNumber;
+    const nextEnd = endInput.valueAsNumber;
+    if (nextStart > nextEnd) {
+      el('range-error').textContent = 'End date must be on or after the start date.';
+      el('range-error').hidden = false;
+      endInput.setAttribute('aria-invalid', 'true');
+      endInput.focus();
+      return;
+    }
+    el('range-error').hidden = true;
+    endInput.removeAttribute('aria-invalid');
+    start = nextStart;
+    end = nextEnd;
+    render(scope);
+  });
+  render(scope);
+</script>
+</body>
+</html>
